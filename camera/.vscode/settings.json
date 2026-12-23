@@ -1,0 +1,8 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+    "pyqt-integration.qtdesigner.path": "D:\\Dai_hoc\\Nam_4\\DA_robot\\camera\\.venv\\Lib\\site-packages\\PySide6\\designer.exe",
+    "pyqt-integration.pyuic.cmd": "D:\\Dai_hoc\\Nam_4\\DA_robot\\camera\\.venv\\Scripts\\pyside6-uic.exe",
+    "pyqt-integration.pyuic.compile.filepath": "${ui_dir}\\ui_${ui_name}.py",
+    "pyqt-integration.pyrcc.cmd": "D:\\Dai_hoc\\Nam_4\\DA_robot\\camera\\.venv\\Scripts\\pyside6-rcc.exe",
+    "pyqt-integration.pyrcc.compile.filepath": "${workspace}\\${qrc_name}_rc.py"
+}

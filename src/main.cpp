@@ -1,6 +1,7 @@
 /*
   ESP32 + XY-485 + 4 FASTECH Ezi-SERVO Plus-R STANDARD (FASTECH V6, NOT Modbus)
   UART2: RX=16, TX=17; RS485 bus 115200 8N1; driver IDs = 1,2,3,4.
+  Joint 5 (turns the tool about its own axis): MG996 servo on GPIO12, commands J5 ..., see servo_j5.h.
   USB Serial Monitor: 115200 baud. Upload speed / port are configured in platformio.ini.
   ORG optical sensors (3.3V-safe inputs to ESP32):
     ID1 -> GPIO25
@@ -48,7 +49,7 @@
     Speed limited by driver P1 (Axis Max Speed); P5 (Speed Override) must be 100.
     Accel/decel use driver P3/P4. During a move: alarm/limit/servo-off/timeout -> FAULT.
 
-  KINEMATICS (5DOF report, D-H modified; only theta1..theta4 driven, theta5 does not move EE):
+  KINEMATICS (5DOF report, D-H modified; ID1..ID4 = theta1..theta4; theta5 = servo, does not move EE):
     ID1=theta1 base, ID2=theta2 shoulder, ID3=theta3 elbow, ID4=theta4 wrist pitch.
     Firmware angle = model COMMAND angle (0 = model zero pose: arm vertical, tool horizontal)
       cmd = SIGN * pulses / (PPR*GEAR/360) + OFFSET   (DEF_SIGN / DEF_OFFSET, measure on robot!)
@@ -67,6 +68,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
+#include "servo_j5.h"
 
 // Geometry from report Table 4.2 (mm). Keep in sync with the CAD / measured robot.
 namespace kin {
@@ -92,7 +94,8 @@ class FourAxisSoftwareHome {
   static constexpr int ORG_PINS[N_AXES]={25,26,27,14};
   // Verify polarity at ESP32 PIN. Use safe 3.3V input conditioning.
   static constexpr bool ORG_ACTIVE_HIGH[N_AXES]={true,true,true,true};
-  static constexpr uint32_t ORG_FILTER_MS=25;
+  static constexpr uint32_t ORG_FILTER_MS=10;
+  static constexpr uint32_t WATCH_MS=500;   // idle: one driver is asked this often
   static constexpr uint32_t POLL_MS=60, RX_TIMEOUT_MS=160;
   static constexpr uint32_t STANDSTILL_MS=250, STOP_TIMEOUT_MS=5000;
   static constexpr uint32_t ARM_WINDOW_MS=15000, HOME_TIMEOUT_MS=600000;
@@ -103,6 +106,11 @@ class FourAxisSoftwareHome {
   //                                              ID1   ID2   ID3   ID4
   static constexpr uint32_t CHUNK_PULSES[4]     ={ 100, 1700,  100,  100 };
   static constexpr uint32_t SEARCH_PPS[4]       ={ 500, 8400,  500,  500 };
+  // HOMESPEED <pct> scales SEARCH_PPS until the next reset. The chunk length is not scaled, so the
+  // travel past ORG stays limited to one chunk; the zero point may still shift slightly with speed.
+  static constexpr uint32_t HOME_PCT_MIN=25, HOME_PCT_MAX=150;
+  uint32_t homePct=100;
+  uint32_t searchPps(int i) const {return SEARCH_PPS[i]*homePct/100;}
   static constexpr uint32_t MAX_CHUNK_TIMEOUT_MS=7000;
   static constexpr uint32_t POSITION_TOL=10;
   static constexpr uint8_t ORG_BACKOFF_EXTRA_CHUNKS=3; // chunks to continue after ORG released
@@ -181,12 +189,16 @@ class FourAxisSoftwareHome {
   // ID2 = -1: verified, MOVE 2 +10 with SIGN +1 moved the arm DOWN/forward (model + = back/up).
   // ID4 = -1: verified, MOVE 4 +10 with SIGN +1 swung the tool tip BACK (model + = tip forward, BETA up).
   // ID1 = -1: verified, MOVE 1 +50 with SIGN +1 turned CLOCKWISE seen from above (model + = CCW, +Y).
-  static constexpr int8_t   DEF_SIGN[N_AXES]     ={ +1,    -1,    +1,    -1   }; // VERIFY with MOVE <id> 5
+  //      (was +1 until 2026-12-24: Y of every pose was mirrored. The control panel reads this sign with
+  //      CONFIG and refuses XYZ moves when it differs from J1_SIGN in camera/robot_route.py.)
+  static constexpr int8_t   DEF_SIGN[N_AXES]     ={ -1,    -1,    +1,    -1   }; // VERIFY with MOVE <id> 5
   // RANGE is in the MODEL command-angle frame (after SIGN/OFFSET).
   // = HOME-relative range + OFFSET (ID2 OFFSET 0 -> HOME-relative = model [-60,120]; ID3 [-90,90]).
-  // VERIFY MECHANICALLY.
-  static constexpr double   DEF_MIN_DEG[N_AXES]  ={-100.0,-90.0,-179.0,-150.0 };
-  static constexpr double   DEF_MAX_DEG[N_AXES]  ={ 100.0,13.0,   0.0, 150.0 };
+  // ID3 max: its LIMIT switch was hit at -37.6 deg on the machine -> -42 keeps about 4 deg clear.
+  // ID1 +-150 since 2026-12-24 (was +-100): cables and hoses must reach that far.
+  // VERIFY MECHANICALLY. Keep camera/robot/arm.py MIN_DEG / MAX_DEG equal to these.
+  static constexpr double   DEF_MIN_DEG[N_AXES]  ={-150.0,-90.0,-145.0,-150.0 };
+  static constexpr double   DEF_MAX_DEG[N_AXES]  ={ 150.0,13.0,  -42.0, 150.0 };
   static constexpr double   DEF_SPEED_DEG[N_AXES]={ 5.0,   5.0,   5.0,   5.0  }; // deg/s
   void applyDefaults(){
     for(int i=0;i<N_AXES;i++){
@@ -201,6 +213,9 @@ class FourAxisSoftwareHome {
   }
 
   HardwareSerial bus{2};
+  ServoJ5 j5;
+  bool servoOff[N_AXES]={};             // switched off by command: the driver still counts its position
+  int watched=0,silent=0;uint32_t lastWatch=0;
   Optical org[N_AXES]; Axis axes[N_AXES];
   Phase phase=IDLE;
   static constexpr int HOME_ORDER[N_AXES]={1,2,3,0}; // indices: ID2 -> ID3 -> ID4 -> ID1
@@ -286,14 +301,57 @@ class FourAxisSoftwareHome {
     bad++;Serial.printf("[RS485 TIMEOUT] ID%d CMD=%02X\n",IDS[index],code);return false;
   }
   bool noArgs(int i,uint8_t code){Reply r;return transact(i,code,nullptr,0,r)&&r.n==0;}
+  // One reply lost to electrical noise is not a lost driver: reading again is always safe.
+  static constexpr uint8_t ST_NO_REPLY=0xff;  // Reply.status when nothing valid was received
+  static constexpr int COMM_TRIES=3;
+  bool readRetry(int i,uint8_t code,const uint8_t*args,size_t n,Reply&r){
+    for(int k=0;k<COMM_TRIES;k++){
+      if(transact(i,code,args,n,r))return true;
+      if(r.status!=ST_NO_REPLY)return false;   // the driver answered with an error
+    }
+    return false;
+  }
+  // Absolute move 0x34 from CMD position `from`. If the acknowledgement is lost, look at the axis
+  // first; sending the same absolute target again cannot add travel (unlike the relative 0x35).
+  bool absMove(int i,int32_t tp,uint32_t pps,int32_t from){
+    uint8_t p8[8];put32(p8,uint32_t(tp));put32(p8+4,pps);
+    for(int k=0;k<COMM_TRIES;k++){
+      Reply r;
+      if(transact(i,0x34,p8,8,r))return r.n==0;
+      if(r.status!=ST_NO_REPLY)return false;
+      Snapshot s;
+      if(!readState(i,s))return false;
+      if(moving(s)||s.cmd!=from)return true;   // it was accepted, only the reply was lost
+    }
+    return false;
+  }
   bool readState(int i,Snapshot&s){
-    Reply r;if(!transact(i,0x43,nullptr,0,r)||r.n!=32)return false;
+    Reply r;if(!readRetry(i,0x43,nullptr,0,r)||r.n!=32)return false;
     s.inputs=le32(r.data);s.outputs=le32(r.data+4);s.flags=le32(r.data+8);
     s.cmd=signed32(r.data+12);s.act=signed32(r.data+16);
-    s.err=signed32(r.data+20);s.vel=signed32(r.data+24);return true;
+    s.err=signed32(r.data+20);s.vel=signed32(r.data+24);
+    // A driver that lost its supply starts with servo off and position 0, wherever the arm is.
+    if(axes[i].zero&&!(s.flags&F_SERVO)&&!servoOff[i])loseZero(i,"driver restarted or servo dropped out");
+    return true;
   }
-  bool readParameter(int i,uint8_t p,uint32_t&v){Reply r;if(!transact(i,0x13,&p,1,r)||r.n!=4)return false;v=le32(r.data);return true;}
-  bool servoCmd(int i,bool on){uint8_t v=on?1:0;Reply r;return transact(i,0x2a,&v,1,r)&&r.n==0;}
+  void loseZero(int i,const char*why){
+    axes[i].zero=false;armed=false;
+    Serial.printf("[ZERO LOST ID%d] %s: HOME again\n",IDS[i],why);
+  }
+  // While nothing moves: a driver that does not answer has no supply, so its position is lost as well.
+  void watchDrivers(){
+    if(!axes[watched].zero){watched=(watched+1)%N_AXES;silent=0;return;}
+    Snapshot s;
+    if(!readState(watched,s)){if(++silent>=2){silent=0;loseZero(watched,"no answer");}return;}
+    silent=0;watched=(watched+1)%N_AXES;
+  }
+  bool readParameter(int i,uint8_t p,uint32_t&v){Reply r;if(!readRetry(i,0x13,&p,1,r)||r.n!=4)return false;v=le32(r.data);return true;}
+  bool servoCmd(int i,bool on){
+    if(!on)servoOff[i]=true;               // also when the acknowledgement is lost: it may have been executed
+    uint8_t v=on?1:0;Reply r;const bool ok=transact(i,0x2a,&v,1,r)&&r.n==0;
+    if(on&&ok)servoOff[i]=false;
+    return ok;
+  }
 
   // Manual FASTECH Communication Function V6:
   // GetAlarmType (0x2E), reply: communication status (transact handles it)
@@ -399,7 +457,7 @@ class FourAxisSoftwareHome {
                   readOk?alarmName(after):"UNKNOWN");
   }
   bool move(int i,int32_t dp){
-    uint8_t payload[8];put32(payload,uint32_t(dp));put32(payload+4,SEARCH_PPS[i]);
+    uint8_t payload[8];put32(payload,uint32_t(dp));put32(payload+4,searchPps(i));
     Reply r;return transact(i,0x35,payload,8,r)&&r.n==0;
   }
   bool stop(int i,bool emergency=false){return noArgs(i,emergency?0x32:0x31);}
@@ -445,13 +503,14 @@ class FourAxisSoftwareHome {
     uint32_t lb=limitBits(s);
     bool limitBad=allowOneLimit?(lb==(I_LP|I_LM)):(lb!=0);
     if(alarm(s)||moving(s)||limitBad||!(s.flags&F_SERVO)){
-      Serial.printf("[LOCK] ID%d not ready: flags=%08lX limit=%lu\n",IDS[i],(unsigned long)s.flags,(unsigned long)limitBits(s));return false;
+      Serial.printf("[LOCK] ID%d not ready: flags=%08lX limit=%lu%s\n",IDS[i],(unsigned long)s.flags,(unsigned long)limitBits(s),
+        s.flags&F_SERVO?"":" SERVO OFF -> SERVO ALL ON first");return false;
     }
     uint32_t p1=0,p2=0,p5=0;
     if(!readParameter(i,1,p1)||!readParameter(i,2,p2)||!readParameter(i,5,p5))return false;
-    if(p1<SEARCH_PPS[i]||p2>=SEARCH_PPS[i]||p5!=100){
+    if(p1<searchPps(i)||p2>=searchPps(i)||p5!=100){
       Serial.printf("[LOCK] ID%d P1=%lu P2=%lu P5=%lu (need P2<%lu<=P1 and P5=100)\n",
-        IDS[i],(unsigned long)p1,(unsigned long)p2,(unsigned long)p5,(unsigned long)SEARCH_PPS[i]);return false;
+        IDS[i],(unsigned long)p1,(unsigned long)p2,(unsigned long)p5,(unsigned long)searchPps(i));return false;
     }
     return true;
   }
@@ -477,7 +536,7 @@ class FourAxisSoftwareHome {
     a.target=int32_t(target);a.used+=n;
     if(phase==ESCAPE||a.orgBackoff)a.escapeUsed+=n;
     a.segmentAt=millis();
-    a.segmentTimeout=uint32_t(((uint64_t)n*1000)/SEARCH_PPS[i]+MAX_CHUNK_TIMEOUT_MS);
+    a.segmentTimeout=uint32_t(((uint64_t)n*1000)/searchPps(i)+MAX_CHUNK_TIMEOUT_MS);
     if(verbose)Serial.printf("[MOVE ID%d] delta=%ld target=%ld used=%lu/%lu\n",IDS[i],(long)delta,(long)a.target,
       (unsigned long)a.used,(unsigned long)a.maxTravel);
     return true;
@@ -697,11 +756,13 @@ class FourAxisSoftwareHome {
     int32_t tp=0;
     if(!degToPulse(i,targetDeg,tp)){Serial.printf("[ANGLE ID%d] target pulse overflow\n",IDS[i]);return false;}
     int64_t delta=int64_t(tp)-s.cmd;
-    uint8_t payload[8];
-    put32(payload,uint32_t(relative?int32_t(delta):tp));put32(payload+4,pps);
-    Reply r;
-    // Single transmission, never blindly retried (motion command).
-    if(!transact(i,relative?0x35:0x34,payload,8,r)||r.n!=0){
+    bool sent;
+    if(relative){
+      // Single transmission: a repeated relative move could travel twice.
+      uint8_t payload[8];put32(payload,uint32_t(int32_t(delta)));put32(payload+4,pps);
+      Reply r;sent=transact(i,0x35,payload,8,r)&&r.n==0;
+    }else sent=absMove(i,tp,pps,s.cmd);
+    if(!sent){
       Serial.printf("[ANGLE ID%d] move command not acknowledged; check STATE\n",IDS[i]);return false;
     }
     uint64_t absDelta=uint64_t(delta<0?-delta:delta);
@@ -927,7 +988,10 @@ class FourAxisSoftwareHome {
   float pathQ0[N_AXES]={};                     // start pose (CMD) = Q(-1)
   float pathDur[MAX_PATH_PTS]; float pathTau[MAX_PATH_PTS]; // segment duration / cumulative end time [s]
   int pathSeg=-1; uint32_t pathT0=0, pathLastCheck=0; uint32_t pathLastPps[N_AXES]={};
+  uint32_t pathWantPps[N_AXES]={};            // speed wanted now; differs from pathLastPps if refused
   static constexpr uint32_t OVR_MIN_PPS=31;   // manual: VelocityOverride speed must be over 30 pps
+  static constexpr uint8_t ST_REFUSED=0x85;   // NACK: command refused in the current motion state
+  static constexpr int OVR_RETRIES=6;
 
   // Build pathQ from the current CMD pose through all waypoints. False (with reason) if any point fails.
   bool pathPlan(bool verboseWp){
@@ -993,9 +1057,7 @@ class FourAxisSoftwareHome {
       uint32_t pps=uint32_t(ceil(dp[i]/T));
       if(pps<=pathP2[i])pps=pathP2[i]+1;     // drive needs speed > P2 (this axis then arrives a bit early)
       if(pps>pathP1[i])pps=pathP1[i];
-      uint8_t payload[8];put32(payload,uint32_t(tp[i]));put32(payload+4,pps);
-      Reply r;
-      if(!transact(i,0x34,payload,8,r)||r.n!=0){failMove(i,"PATH: move command not acknowledged");return false;}
+      if(!absMove(i,tp[i],pps,s[i].cmd)){failMove(i,"PATH: move command not acknowledged");return false;}
       Motion&m=mv[i];
       m.busy=true;m.target=tp[i];m.startAt=millis();m.lastReport=m.startAt;m.startCmd=s[i].cmd;
       m.accDecMs=pathAccDec[i];m.progressCmd=s[i].cmd;m.progressAt=m.startAt;
@@ -1036,21 +1098,36 @@ class FourAxisSoftwareHome {
       const uint32_t minPps=pathP2[i]+1>OVR_MIN_PPS?pathP2[i]+1:OVR_MIN_PPS;
       if(pps<minPps)pps=minPps;
       if(pps>pathP1[i])pps=pathP1[i];
-      const bool run=moving(st);
-      if(!run&&tp==st.cmd)continue;                // idle and already there
-      bool ok=false;
-      if(run){
+      pathWantPps[i]=pps;
+      bool run=moving(st), ok=false;
+      // PositionAbsOverride while running. NACK 0x85 = refused in the current motion state (e.g. the
+      // axis is just stopping): re-read and retry briefly. 0x34 is only valid once it has stopped.
+      for(int attempt=0;run&&!ok&&attempt<OVR_RETRIES;attempt++){
         uint8_t p4[4];put32(p4,uint32_t(tp));Reply r;
-        ok=transact(i,0x38,p4,4,r);                 // PositionAbsOverride
-        if(ok&&pps!=pathLastPps[i]){put32(p4,pps);ok=transact(i,0x3A,p4,4,r);} // VelocityOverride
+        ok=transact(i,0x38,p4,4,r);
+        if(ok)break;
+        if(r.status!=ST_REFUSED&&r.status!=ST_NO_REPLY){failMove(i,"PATH: position override not acknowledged",&st);return false;}
+        delay(15);
+        if(!readState(i,st)){failMove(i,"PATH: no response");return false;}
+        if(alarm(st)||limitBits(st)||!(st.flags&F_SERVO)){failMove(i,"PATH: driver alarm/limit/servo off",&st);return false;}
+        run=moving(st);
       }
-      if(!ok){                                      // stopped (or override refused): new absolute move
-        uint8_t p8[8];put32(p8,uint32_t(tp));put32(p8+4,pps);Reply r;
-        if(!transact(i,0x34,p8,8,r)){failMove(i,"PATH: move/override not acknowledged",&st);return false;}
-      }
+      if(ok){if(!pathApplySpeed(i))return false;continue;}
+      if(run){failMove(i,"PATH: position override refused repeatedly",&st);return false;}
+      if(tp==st.cmd)continue;                       // idle and already there
+      if(!absMove(i,tp,pps,st.cmd)){failMove(i,"PATH: move not acknowledged",&st);return false;}
       pathLastPps[i]=pps;
     }
     return true;
+  }
+  // VelocityOverride for a running axis. A refusal (0x85) or a lost reply is not a fault: the axis keeps its previous,
+  // already validated speed towards a valid target, and the 200 ms safety poll tries again.
+  bool pathApplySpeed(int i){
+    if(pathWantPps[i]==pathLastPps[i])return true;
+    uint8_t p4[4];put32(p4,pathWantPps[i]);Reply r;
+    if(transact(i,0x3A,p4,4,r)){pathLastPps[i]=pathWantPps[i];return true;}
+    if(r.status==ST_REFUSED||r.status==ST_NO_REPLY)return true;
+    failMove(i,"PATH: velocity override not acknowledged");return false;
   }
   void pathStreamService(){
     const uint32_t now=millis();
@@ -1070,8 +1147,7 @@ class FourAxisSoftwareHome {
         m.busy=true;m.target=tp;m.startAt=now;m.lastReport=now;m.startCmd=st.cmd;m.accDecMs=pathAccDec[i];
         m.progressCmd=st.cmd;m.progressAt=now;m.timeout=pathAccDec[i]+MOVE_EXTRA_TIMEOUT_MS;
         if(!moving(st)&&st.cmd!=tp){               // e.g. reversed axis that stopped one point early
-          uint8_t p8[8];put32(p8,uint32_t(tp));put32(p8+4,pathLastPps[i]?pathLastPps[i]:OVR_MIN_PPS);Reply r;
-          if(!transact(i,0x34,p8,8,r)){failMove(i,"PATH: final move not acknowledged",&st);return;}
+          if(!absMove(i,tp,pathLastPps[i]?pathLastPps[i]:OVR_MIN_PPS,st.cmd)){failMove(i,"PATH: final move not acknowledged",&st);return;}
         }
       }
       pathFinishing=true;pathIdx=pathN;
@@ -1084,6 +1160,7 @@ class FourAxisSoftwareHome {
         Snapshot st;
         if(!readState(i,st)){failMove(i,"PATH: no response");return;}
         if(alarm(st)||limitBits(st)||!(st.flags&F_SERVO)){failMove(i,"PATH: driver alarm/limit/servo off",&st);return;}
+        if(moving(st)&&!pathApplySpeed(i))return;   // retry a speed change the drive refused earlier
       }
     }
   }
@@ -1150,7 +1227,7 @@ class FourAxisSoftwareHome {
       Serial.printf("[PATH] RUN %d sub-points, %.1f mm/s, step %.1f mm, %s, ~%.1f s. STOP: '!' + Enter or ESTOP\n",
         pathN,pathSpeedMm,pathStepMm,pathSmooth?"SMOOTH":"STEP",double(pathTau[pathN-1]));
       pathIdx=0;pathWpDone=0;pathSeg=-1;pathFinishing=false;
-      for(int i=0;i<N_AXES;i++)pathLastPps[i]=0;
+      for(int i=0;i<N_AXES;i++)pathLastPps[i]=pathWantPps[i]=0;
       pathStartAt=pathT0=pathLastCheck=millis();pathActive=true;
       return true;
     }
@@ -1252,6 +1329,7 @@ class FourAxisSoftwareHome {
       bool emerg=!strcmp(line,"ESTOP");
       const int i=active;
       armed=false;fault=true;phase=FAULT;
+      j5.hold();
       if(pathActive){pathActive=false;Serial.println("[PATH] ABORTED by STOP");}
       // Prioritize stopping active axis, then request STOP on other axes.
       if(i>=0){if(!stop(i,emerg)&&!emerg)stop(i,true);}
@@ -1266,6 +1344,7 @@ class FourAxisSoftwareHome {
       Serial.printf("[LOG] homing chunk log %s\n",verbose?"ON":"OFF");return;
     }
     if(running(phase)){Serial.println("[BUSY] only STOP/ESTOP/LOG allowed during motion");return;}
+    if(j5.command(line))return;          // independent of the 4 drivers: also while they move
     if(pathActive&&strcmp(line,"POS")&&strcmp(line,"XYZ")&&strcmp(line,"STATE")){
       Serial.println("[BUSY] PATH running: STOP/ESTOP ('!' + Enter), POS, XYZ, STATE only");return;
     }
@@ -1280,6 +1359,7 @@ class FourAxisSoftwareHome {
       Serial.println("RESET ALARM <id> CONFIRM  [manual only; fix cause first]");
       Serial.println("DIR <id> +/- | BUDGET <id> <pulses> | ESCAPE <id> <pulses>");
       Serial.println("ARM | HOME (order ID2,ID3,ID4,ID1; homed axes skipped) | UNHOME <id>|ALL");
+      Serial.println("HOMESPEED <25..150>  [homing speed in % of the default]");
       Serial.println("CLEAR FAULT | STOP | ESTOP | LOG ON/OFF");
       Serial.println("Quick STOP: press '!' or ESC (no Enter needed)");
       Serial.println("--- ANGLE (after HOME COMPLETE) ---");
@@ -1287,6 +1367,8 @@ class FourAxisSoftwareHome {
       Serial.println("OFFSET <id> <deg at home> | RANGE <id> <minDeg> <maxDeg> | SPEED <id> <deg/s>");
       Serial.println("GOTO <id> <deg>  [absolute, 0x34] | MOVE <id> <+/-deg>  [relative, 0x35]");
       Serial.println("GOTO ALL <d1> <d2> <d3> <d4> | POS | CONFIG | SIGN <id> 1|-1");
+      Serial.println("--- JOINT 5 (servo, 90 = middle) ---");
+      Serial.println("J5 | J5 <deg> | J5 MOVE <+/-deg> | J5 SPEED <deg/s> | J5 OFF | J5 HOLD ON|OFF");
       Serial.println("--- KINEMATICS (mm, BETA deg: 0=tool down, 90=horizontal) ---");
       Serial.println("XYZ | FK <c1> <c2> <c3> <c4> | IK <x> <y> <z> <beta> | GOTOXYZ <x> <y> <z> <beta>");
       Serial.println("--- STRAIGHT-LINE PATH (current pose -> WP1 -> WP2 ...) ---");
@@ -1373,6 +1455,16 @@ class FourAxisSoftwareHome {
       }
       Serial.printf("[SERVO ID%d] ACK=%d\n",id,servoCmd(i,on));return;
     }
+    if(sscanf(line,"HOMESPEED %lu %19s",&val,token)==1){
+      if(val<HOME_PCT_MIN||val>HOME_PCT_MAX){
+        Serial.printf("[HOMESPEED] %lu..%lu %%\n",(unsigned long)HOME_PCT_MIN,(unsigned long)HOME_PCT_MAX);return;
+      }
+      homePct=uint32_t(val);armed=false;       // ARM checks the new speed against P1/P2
+      Serial.printf("[HOMESPEED] %lu %% |",val);
+      for(int i=0;i<N_AXES;i++)
+        if(mv[i].ppr)Serial.printf(" ID%d=%.1f deg/s",IDS[i],searchPps(i)/pulsesPerDeg(i));
+      Serial.println();return;
+    }
     if(fault){Serial.println("[LOCK] FAULT latched, diagnose first");return;}
     if(sscanf(line,"DIR %d %19s",&id,token)==2&&(id>=1&&id<=N_AXES)){
       if(strcmp(token,"+")&&strcmp(token,"-")){Serial.println("[INPUT] DIR sign + or -");return;}
@@ -1428,6 +1520,7 @@ class FourAxisSoftwareHome {
   }
 public:
   void begin(){
+    j5.begin();
     Serial.begin(115200);
     for(int i=0;i<N_AXES;i++)pinMode(ORG_PINS[i],INPUT); // external proper electrical interface required
     bus.begin(RS_BAUD,SERIAL_8N1,RX_PIN,TX_PIN);
@@ -1456,6 +1549,7 @@ public:
   }
   void tick(){
     sampleOptical();
+    j5.tick();
     while(Serial.available()){
       char c=char(Serial.read());
       if(c=='!'||c==27){ // single-key STOP: works without Enter, even while the log scrolls
@@ -1474,6 +1568,7 @@ public:
     if(running(phase)&&uint32_t(now-lastPoll)>=POLL_MS){lastPoll=now;pollMotion();}
     else if(anyMoveBusy()&&uint32_t(now-lastPoll)>=POLL_MS){lastPoll=now;pollMoves();}
     if(pathActive&&!anyMoveBusy())pathService();
+    if(!running(phase)&&!pathActive&&!anyMoveBusy()&&uint32_t(now-lastWatch)>=WATCH_MS){lastWatch=now;watchDrivers();}
     if(uint32_t(now-lastPrint)>=3000){lastPrint=now;
       if(running(phase)&&active>=0)Serial.printf("[RUN] ID%d phase=%s ORG=%d used=%lu/%lu\n",
         IDS[active],phaseName(phase),org[active].stable,(unsigned long)axes[active].used,

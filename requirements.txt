@@ -4,3 +4,4 @@ numpy
 torch
 pygrabber
 python-snap7
+matplotlib

@@ -1,0 +1,692 @@
+{
+ "thung_px": [
+  704,
+  396,
+  175,
+  165
+ ],
+ "gap_px": [
+  438,
+  365,
+  108,
+  300
+ ],
+ "kich_thung": [
+  100.0,
+  100.0
+ ],
+ "cao_thung": 10.0,
+ "xep_chong": true,
+ "day": false,
+ "lap_day_phan_tram": 86.5,
+ "the_tich_phan_tram": 67.0,
+ "vat_trong_thung": [
+  {
+   "stt": 1,
+   "id_vat": 1,
+   "loai": "A",
+   "dai_mm": 40.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.7,
+    35.9
+   ],
+   "x_mm": 1.0,
+   "y_mm": 1.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:23:29",
+   "o": [
+    0.0,
+    0.0,
+    42.0,
+    42.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 2,
+   "id_vat": 2,
+   "loai": "D",
+   "dai_mm": 25.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    27.2,
+    23.8
+   ],
+   "x_mm": 1.0,
+   "y_mm": 43.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:23:54",
+   "o": [
+    0.0,
+    42.0,
+    27.0,
+    27.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 3,
+   "id_vat": 3,
+   "loai": "E",
+   "dai_mm": 90.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    89.2,
+    24.1
+   ],
+   "x_mm": 43.0,
+   "y_mm": 1.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 90,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:24:16",
+   "o": [
+    42.0,
+    0.0,
+    27.0,
+    92.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 4,
+   "id_vat": 4,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    35.9,
+    27.6
+   ],
+   "x_mm": 1.0,
+   "y_mm": 70.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:24:31",
+   "o": [
+    0.0,
+    69.0,
+    42.0,
+    27.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 5,
+   "id_vat": 5,
+   "loai": "B",
+   "dai_mm": 60.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    62.9,
+    38.3
+   ],
+   "x_mm": 1.0,
+   "y_mm": 1.0,
+   "z_mm": 2.0,
+   "tang": 2,
+   "rong_dat_mm": 60,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:24:47",
+   "o": [
+    0.0,
+    0.0,
+    62.0,
+    42.0,
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 6,
+   "id_vat": 6,
+   "loai": "A",
+   "dai_mm": 40.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.9,
+    36.8
+   ],
+   "x_mm": 28.0,
+   "y_mm": 1.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:25:27",
+   "o": [
+    27.0,
+    0.0,
+    42.0,
+    42.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 7,
+   "id_vat": 9,
+   "loai": "D",
+   "dai_mm": 25.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    27.2,
+    22.9
+   ],
+   "x_mm": 70.0,
+   "y_mm": 1.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:26:00",
+   "o": [
+    69.0,
+    0.0,
+    27.0,
+    27.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 8,
+   "id_vat": 10,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    43.3,
+    24.1
+   ],
+   "x_mm": 70.0,
+   "y_mm": 28.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 40,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:26:11",
+   "o": [
+    69.0,
+    27.0,
+    27.0,
+    42.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 9,
+   "id_vat": 17,
+   "loai": "D",
+   "dai_mm": 25.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    28.4,
+    24.7
+   ],
+   "x_mm": 70.0,
+   "y_mm": 70.0,
+   "z_mm": 0.0,
+   "tang": 1,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:26:37",
+   "o": [
+    69.0,
+    69.0,
+    27.0,
+    27.0,
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 10,
+   "id_vat": 19,
+   "loai": "A",
+   "dai_mm": 40.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    41.5,
+    36.8
+   ],
+   "x_mm": 28.0,
+   "y_mm": 1.0,
+   "z_mm": 6.0,
+   "tang": 4,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:27:40",
+   "o": [
+    27.0,
+    0.0,
+    42.0,
+    42.0,
+    6.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 11,
+   "id_vat": 20,
+   "loai": "B",
+   "dai_mm": 60.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    62.0,
+    36.9
+   ],
+   "x_mm": 1.0,
+   "y_mm": 43.0,
+   "z_mm": 2.0,
+   "tang": 2,
+   "rong_dat_mm": 60,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:28:06",
+   "o": [
+    0.0,
+    42.0,
+    62.0,
+    42.0,
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 12,
+   "id_vat": 21,
+   "loai": "E",
+   "dai_mm": 90.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    93.3,
+    25.4
+   ],
+   "x_mm": 70.0,
+   "y_mm": 1.0,
+   "z_mm": 2.0,
+   "tang": 2,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 90,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:28:24",
+   "o": [
+    69.0,
+    0.0,
+    27.0,
+    92.0,
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 13,
+   "id_vat": 22,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.8,
+    25.0
+   ],
+   "x_mm": 1.0,
+   "y_mm": 1.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 40,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:28:39",
+   "o": [
+    0.0,
+    0.0,
+    27.0,
+    42.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 14,
+   "id_vat": 23,
+   "loai": "B",
+   "dai_mm": 60.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    63.4,
+    37.8
+   ],
+   "x_mm": 1.0,
+   "y_mm": 43.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 60,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:28:55",
+   "o": [
+    0.0,
+    42.0,
+    62.0,
+    42.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 15,
+   "id_vat": 24,
+   "loai": "A",
+   "dai_mm": 40.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.6,
+    37.2
+   ],
+   "x_mm": 1.0,
+   "y_mm": 43.0,
+   "z_mm": 6.0,
+   "tang": 4,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:29:15",
+   "o": [
+    0.0,
+    42.0,
+    42.0,
+    42.0,
+    6.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 16,
+   "id_vat": 25,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.7,
+    24.9
+   ],
+   "x_mm": 70.0,
+   "y_mm": 1.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 40,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:29:29",
+   "o": [
+    69.0,
+    0.0,
+    27.0,
+    42.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 17,
+   "id_vat": 28,
+   "loai": "D",
+   "dai_mm": 25.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    27.2,
+    23.7
+   ],
+   "x_mm": 70.0,
+   "y_mm": 43.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:31:26",
+   "o": [
+    69.0,
+    42.0,
+    27.0,
+    27.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 18,
+   "id_vat": 32,
+   "loai": "D",
+   "dai_mm": 25.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    27.2,
+    22.9
+   ],
+   "x_mm": 70.0,
+   "y_mm": 70.0,
+   "z_mm": 4.0,
+   "tang": 3,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 25,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:31:54",
+   "o": [
+    69.0,
+    69.0,
+    27.0,
+    27.0,
+    4.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 19,
+   "id_vat": 33,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.0,
+    23.9
+   ],
+   "x_mm": 1.0,
+   "y_mm": 1.0,
+   "z_mm": 6.0,
+   "tang": 4,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 40,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:32:13",
+   "o": [
+    0.0,
+    0.0,
+    27.0,
+    42.0,
+    6.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 20,
+   "id_vat": 34,
+   "loai": "A",
+   "dai_mm": 40.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    42.2,
+    37.0
+   ],
+   "x_mm": 43.0,
+   "y_mm": 43.0,
+   "z_mm": 6.0,
+   "tang": 4,
+   "rong_dat_mm": 40,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:32:22",
+   "o": [
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    6.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 21,
+   "id_vat": 35,
+   "loai": "C",
+   "dai_mm": 40.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    41.4,
+    23.0
+   ],
+   "x_mm": 70.0,
+   "y_mm": 1.0,
+   "z_mm": 6.0,
+   "tang": 4,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 40,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:32:34",
+   "o": [
+    69.0,
+    0.0,
+    27.0,
+    42.0,
+    6.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 22,
+   "id_vat": 36,
+   "loai": "E",
+   "dai_mm": 90.0,
+   "rong_mm": 25.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    90.5,
+    23.9
+   ],
+   "x_mm": 1.0,
+   "y_mm": 1.0,
+   "z_mm": 8.0,
+   "tang": 5,
+   "rong_dat_mm": 25,
+   "cao_dat_mm": 90,
+   "xoay_90": true,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:33:01",
+   "o": [
+    0.0,
+    0.0,
+    27.0,
+    92.0,
+    8.0,
+    2.0
+   ]
+  },
+  {
+   "stt": 23,
+   "id_vat": 37,
+   "loai": "B",
+   "dai_mm": 60.0,
+   "rong_mm": 40.0,
+   "cao_mm": 2.0,
+   "do_duoc_mm": [
+    60.5,
+    36.7
+   ],
+   "x_mm": 28.0,
+   "y_mm": 1.0,
+   "z_mm": 8.0,
+   "tang": 5,
+   "rong_dat_mm": 60,
+   "cao_dat_mm": 40,
+   "xoay_90": false,
+   "cach_ghi": "tu dong",
+   "luc": "2026-12-22 11:33:14",
+   "o": [
+    27.0,
+    0.0,
+    62.0,
+    42.0,
+    8.0,
+    2.0
+   ]
+  }
+ ]
+}

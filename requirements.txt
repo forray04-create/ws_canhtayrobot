@@ -1,0 +1,6 @@
+PySide6
+opencv-python
+numpy
+torch
+pygrabber
+python-snap7

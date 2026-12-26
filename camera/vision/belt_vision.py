@@ -19,7 +19,9 @@ from vision.box_vision import BoxTracker
 from vision.dot_finder import DotFinder
 from vision.part import Part
 
-AI_DIR = Path.home() / "OneDrive" / "Dokumen" / "do_an_robot" / "AI_ROBOT"
+AI_DIR = Path(__file__).resolve().parents[2] / "AI_ROBOT"     # copy that comes with the GitHub repository
+if not AI_DIR.is_dir():
+    AI_DIR = Path.home() / "OneDrive" / "Dokumen" / "do_an_robot" / "AI_ROBOT"      # the PC on which it is trained
 TORCH_THREADS = 6       # about 85 ms per frame on the i5-12500H
 SEEN_MIN = 3            # a part is shown after this many frames, hides one-frame false detections
 SPEED_WINDOW_S = 0.8    # belt speed of a part is measured over this time

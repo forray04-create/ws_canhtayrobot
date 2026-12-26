@@ -1,0 +1,2048 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1460</width>
+    <height>800</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Điều khiển cánh tay robot</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget { font-family: "Segoe UI"; font-size: 13px; }
+QMainWindow { background: #eef1f4; }
+QGroupBox, QFrame#frmStatus { background: #ffffff; border: 1px solid #d3d9df; border-radius: 8px; }
+QGroupBox { margin-top: 20px; font-weight: bold; }
+QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; color: #37474f; }
+QTabWidget::pane { background: #ffffff; border: 1px solid #d3d9df; border-radius: 8px; }
+QTabBar::tab { padding: 8px 7px; background: #dde3e8; color: #37474f; border-top-left-radius: 6px; border-top-right-radius: 6px; margin-right: 2px; }
+QTabBar::tab:selected { background: #1565c0; color: white; font-weight: bold; }
+QPushButton { min-height: 28px; padding: 2px 10px; border: 1px solid #b0bec5; border-radius: 6px; background: #f5f7f9; color: #212121; }
+QPushButton:hover { background: #e3e9ee; }
+QPushButton:disabled { background: #eceff1; color: #9aa5ab; border-color: #d5dadd; }
+QPushButton[kind="primary"]:enabled { background: #1565c0; color: white; font-weight: bold; border: none; }
+QPushButton[kind="primary"]:enabled:hover { background: #1976d2; }
+QPushButton[kind="go"]:enabled { background: #2e7d32; color: white; font-weight: bold; border: none; }
+QPushButton[kind="go"]:enabled:hover { background: #388e3c; }
+QPushButton[kind="home"]:enabled { background: #6a1b9a; color: white; font-weight: bold; border: none; }
+QPushButton[kind="home"]:enabled:hover { background: #7b1fa2; }
+QPushButton[kind="warn"]:enabled { background: #bf5500; color: white; font-weight: bold; border: none; }
+QPushButton[kind="warn"]:enabled:hover { background: #d35f00; }
+QPushButton[kind="off"]:enabled { background: #546e7a; color: white; font-weight: bold; border: none; }
+QPushButton[kind="off"]:enabled:hover { background: #607d8b; }
+QPushButton#btnEStop { background: #c62828; color: white; font-weight: bold; font-size: 20px; border: 3px solid #fdd835; border-radius: 8px; }
+QPushButton#btnEStop:hover { background: #d32f2f; }
+QPushButton#btnEStop:disabled { background: #d9a3a3; color: white; border-color: #e6dca8; }
+QPushButton#btnStop, QPushButton#btnEStop { min-height: 52px; }
+QPushButton#btnStop { font-size: 18px; }
+QCheckBox#chkAuto { font-weight: bold; font-size: 15px; color: #2e7d32; }
+QLabel#lblCamera { background: #1e1e1e; color: #b0b0b0; font-size: 16px; border-radius: 6px; }
+QLabel#lblCurXYZ, QLabel#lblJ1, QLabel#lblJ2, QLabel#lblJ3, QLabel#lblJ4, QLabel#lblJ5, QLabel#lblCamInfo { font-family: Consolas; }
+QPlainTextEdit#txtLog, QListWidget { font-family: Consolas; font-size: 12px; border: 1px solid #d3d9df; border-radius: 6px; background: #fbfcfd; color: #212121; }
+QListWidget::item:selected { background: #1565c0; color: white; }
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout" stretch="0,0,1">
+    <property name="leftMargin">
+     <number>8</number>
+    </property>
+    <property name="topMargin">
+     <number>8</number>
+    </property>
+    <property name="rightMargin">
+     <number>8</number>
+    </property>
+    <property name="bottomMargin">
+     <number>8</number>
+    </property>
+    <item>
+     <widget class="QGroupBox" name="grpConnection">
+      <property name="title">
+       <string>Kết nối</string>
+      </property>
+      <layout class="QHBoxLayout" name="connLayout">
+       <item>
+        <widget class="QLabel" name="lblEspName">
+         <property name="text">
+          <string>ESP32:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="cboPort">
+         <property name="minimumSize">
+          <size>
+           <width>230</width>
+           <height>0</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnRefreshPorts">
+         <property name="text">
+          <string>Quét cổng</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnConnect">
+         <property name="text">
+          <string>Kết nối</string>
+         </property>
+         <property name="kind" stdset="0">
+          <string>primary</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblConn">
+         <property name="text">
+          <string>● Chưa kết nối</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="connSpacer">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>4</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPlcName">
+         <property name="text">
+          <string>PLC S7-1200:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="txtPlcIp">
+         <property name="text">
+          <string>192.168.0.1</string>
+         </property>
+         <property name="placeholderText">
+          <string>IP của PLC</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>130</width>
+           <height>16777215</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnPlcConnect">
+         <property name="text">
+          <string>Kết nối PLC</string>
+         </property>
+         <property name="kind" stdset="0">
+          <string>primary</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPlcConn">
+         <property name="text">
+          <string>● Chưa kết nối</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QFrame" name="frmStatus">
+      <layout class="QHBoxLayout" name="stripLayout" stretch="4,3,3,2">
+       <item>
+        <widget class="QLabel" name="lblStatus">
+         <property name="text">
+          <string>● CHƯA KẾT NỐI</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblRobotRun">
+         <property name="text">
+          <string>Robot: --- (TT_RUN)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblValve">
+         <property name="text">
+          <string>Van: ---</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSensor">
+         <property name="text">
+          <string>Cảm biến: ---</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="bodyLayout" stretch="5,4,5">
+      <item>
+       <layout class="QVBoxLayout" name="colA" stretch="3,2">
+        <item>
+         <widget class="QGroupBox" name="grpCamera">
+          <property name="title">
+           <string>Camera</string>
+          </property>
+          <layout class="QVBoxLayout" name="cameraLayout" stretch="0,1,0,0,0,0,0">
+           <item>
+            <layout class="QHBoxLayout" name="camCtrlLayout">
+             <item>
+              <widget class="QComboBox" name="cboCamera">
+               <property name="minimumSize">
+                <size>
+                 <width>150</width>
+                 <height>0</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnCamera">
+               <property name="text">
+                <string>Bật camera</string>
+               </property>
+               <property name="kind" stdset="0">
+                <string>primary</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnSnapshot">
+               <property name="text">
+                <string>Chụp ảnh</string>
+               </property>
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="lblCamera">
+             <property name="text">
+              <string>Chưa có hình ảnh camera</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>440</width>
+               <height>300</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="camCropLayout">
+             <item>
+              <widget class="QCheckBox" name="chkCrop">
+               <property name="text">
+                <string>Cắt theo bàn</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnPickRoi">
+               <property name="text">
+                <string>Chọn vùng bàn (click 2 góc)</string>
+               </property>
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="camTrainLayout" stretch="0,1">
+             <item>
+              <widget class="QPushButton" name="btnTrainShot">
+               <property name="text">
+                <string>Chụp dữ liệu train [SPACE]</string>
+               </property>
+               <property name="toolTip">
+                <string>Lưu ảnh băng tải và nhãn mặt trên của vật vào AI_ROBOT/dataset/train_data. Dời hoặc xoay vật sau mỗi lần chụp.</string>
+               </property>
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="lblTrain">
+               <property name="text">
+                <string>0/300 ảnh</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="chkDetect">
+             <property name="text">
+              <string>Nhận diện vật trên băng tải</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lblDetect">
+             <property name="text">
+              <string>Nhận diện: chờ bật camera</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lblCamInfo">
+             <property name="text">
+              <string>Camera: tắt</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="grpStatus">
+          <property name="title">
+           <string>Nhật ký</string>
+          </property>
+          <layout class="QGridLayout" name="statusLayout">
+           <item row="0" column="0" rowspan="1" colspan="2">
+            <widget class="QPlainTextEdit" name="txtLog">
+             <property name="readOnly">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" rowspan="1" colspan="1">
+            <widget class="QLineEdit" name="txtCmd">
+             <property name="placeholderText">
+              <string>Gõ lệnh firmware (POS, ALARM ALL, HELP) rồi Enter</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnCmdSend">
+             <property name="text">
+              <string>Gửi</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="colB">
+        <item>
+         <widget class="QGroupBox" name="grpControl">
+          <property name="title">
+           <string>Vận hành</string>
+          </property>
+          <layout class="QGridLayout" name="controlLayout" columnstretch="1,1">
+           <item row="0" column="0" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnServoOn">
+             <property name="text">
+              <string>SERVO ALL ON</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>34</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnServoOff">
+             <property name="text">
+              <string>SERVO ALL OFF</string>
+             </property>
+             <property name="toolTip">
+              <string>Cả 4 động cơ mất lực giữ, tay robot có thể rơi. Phải đỡ tay robot trước.</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>34</height>
+              </size>
+             </property>
+             <property name="kind" stdset="0">
+              <string>off</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnHome">
+             <property name="text">
+              <string>SET HOME</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>38</height>
+              </size>
+             </property>
+             <property name="kind" stdset="0">
+              <string>home</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" rowspan="1" colspan="1">
+            <widget class="QCheckBox" name="chkRehomeAll">
+             <property name="text">
+              <string>Home lại cả 4 trục</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnGoHome">
+             <property name="text">
+              <string>Về tư thế HOME</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>34</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnReset">
+             <property name="text">
+              <string>Reset lỗi (CLEAR FAULT)</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>34</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnStop">
+             <property name="text">
+              <string>STOP</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>60</height>
+              </size>
+             </property>
+             <property name="kind" stdset="0">
+              <string>warn</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1" rowspan="1" colspan="1">
+            <widget class="QPushButton" name="btnEStop">
+             <property name="text">
+              <string>E-STOP</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>60</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="grpPlc">
+          <property name="title">
+           <string>Van hút (qua PLC)</string>
+          </property>
+          <layout class="QHBoxLayout" name="valveLayout">
+           <item>
+            <widget class="QPushButton" name="btnValveOpen">
+             <property name="text">
+              <string>HÚT (mở van)</string>
+             </property>
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>38</height>
+              </size>
+             </property>
+             <property name="kind" stdset="0">
+              <string>go</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnValveClose">
+             <property name="text">
+              <string>NHẢ (đóng van)</string>
+             </property>
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="toolTip">
+              <string>Vật đang hút sẽ rơi.</string>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>38</height>
+              </size>
+             </property>
+             <property name="kind" stdset="0">
+              <string>warn</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="grpSpeed">
+          <property name="title">
+           <string>Tốc độ</string>
+          </property>
+          <layout class="QGridLayout" name="speedLayout" columnstretch="0,1,0">
+           <item row="0" column="0" rowspan="1" colspan="1">
+            <widget class="QLabel" name="lblHomeSpeed">
+             <property name="text">
+              <string>Khi SET HOME</string>
+             </property>
+             <property name="toolTip">
+              <string>100% = tốc độ gốc. Đổi tốc độ có thể làm điểm 0 lệch nhẹ: kiểm tra lại các điểm P.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1" rowspan="1" colspan="1">
+            <widget class="QSlider" name="sldHomeSpeed">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="minimum">
+              <number>25</number>
+             </property>
+             <property name="maximum">
+              <number>150</number>
+             </property>
+             <property name="value">
+              <number>100</number>
+             </property>
+             <property name="toolTip">
+              <string>100% = tốc độ gốc. Đổi tốc độ có thể làm điểm 0 lệch nhẹ: kiểm tra lại các điểm P.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2" rowspan="1" colspan="1">
+            <widget class="QDoubleSpinBox" name="spinHomeSpeed">
+             <property name="decimals">
+              <number>0</number>
+             </property>
+             <property name="minimum">
+              <double>25.0</double>
+             </property>
+             <property name="maximum">
+              <double>150.0</double>
+             </property>
+             <property name="singleStep">
+              <double>5.0</double>
+             </property>
+             <property name="value">
+              <double>100.0</double>
+             </property>
+             <property name="suffix">
+              <string> %</string>
+             </property>
+             <property name="toolTip">
+              <string>100% = tốc độ gốc. Đổi tốc độ có thể làm điểm 0 lệch nhẹ: kiểm tra lại các điểm P.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" rowspan="1" colspan="1">
+            <widget class="QLabel" name="lblJointSpeed">
+             <property name="text">
+              <string>Khớp quay (tối đa)</string>
+             </property>
+             <property name="toolTip">
+              <string>Giới hạn cho mọi chuyển động: đi điểm, từng khớp, đoạn vòng và cả đường thẳng.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" rowspan="1" colspan="1">
+            <widget class="QSlider" name="sldJointSpeed">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="minimum">
+              <number>1</number>
+             </property>
+             <property name="maximum">
+              <number>30</number>
+             </property>
+             <property name="value">
+              <number>5</number>
+             </property>
+             <property name="toolTip">
+              <string>Giới hạn cho mọi chuyển động: đi điểm, từng khớp, đoạn vòng và cả đường thẳng.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2" rowspan="1" colspan="1">
+            <widget class="QDoubleSpinBox" name="spinJointSpeed">
+             <property name="decimals">
+              <number>0</number>
+             </property>
+             <property name="minimum">
+              <double>1.0</double>
+             </property>
+             <property name="maximum">
+              <double>30.0</double>
+             </property>
+             <property name="singleStep">
+              <double>1.0</double>
+             </property>
+             <property name="value">
+              <double>5.0</double>
+             </property>
+             <property name="suffix">
+              <string> °/s</string>
+             </property>
+             <property name="toolTip">
+              <string>Giới hạn cho mọi chuyển động: đi điểm, từng khớp, đoạn vòng và cả đường thẳng.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0" rowspan="1" colspan="1">
+            <widget class="QLabel" name="lblPathSpeed">
+             <property name="text">
+              <string>Quỹ đạo thẳng</string>
+             </property>
+             <property name="toolTip">
+              <string>Tốc độ đầu công cụ khi chạy START và các đoạn thẳng của TỰ ĐỘNG.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1" rowspan="1" colspan="1">
+            <widget class="QSlider" name="sldPathSpeed">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="minimum">
+              <number>1</number>
+             </property>
+             <property name="maximum">
+              <number>100</number>
+             </property>
+             <property name="value">
+              <number>20</number>
+             </property>
+             <property name="toolTip">
+              <string>Tốc độ đầu công cụ khi chạy START và các đoạn thẳng của TỰ ĐỘNG.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="2" rowspan="1" colspan="1">
+            <widget class="QDoubleSpinBox" name="spinPathSpeed">
+             <property name="decimals">
+              <number>0</number>
+             </property>
+             <property name="minimum">
+              <double>1.0</double>
+             </property>
+             <property name="maximum">
+              <double>100.0</double>
+             </property>
+             <property name="singleStep">
+              <double>1.0</double>
+             </property>
+             <property name="value">
+              <double>20.0</double>
+             </property>
+             <property name="suffix">
+              <string> mm/s</string>
+             </property>
+             <property name="toolTip">
+              <string>Tốc độ đầu công cụ khi chạy START và các đoạn thẳng của TỰ ĐỘNG.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0" rowspan="1" colspan="1">
+            <widget class="QLabel" name="lblSlowSpeed">
+             <property name="text">
+              <string>Hạ / nhấc vật</string>
+             </property>
+             <property name="toolTip">
+              <string>Chỉ dùng trong TỰ ĐỘNG, đoạn sát vật ở P2 và P6.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1" rowspan="1" colspan="1">
+            <widget class="QSlider" name="sldSlowSpeed">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="minimum">
+              <number>1</number>
+             </property>
+             <property name="maximum">
+              <number>50</number>
+             </property>
+             <property name="value">
+              <number>10</number>
+             </property>
+             <property name="toolTip">
+              <string>Chỉ dùng trong TỰ ĐỘNG, đoạn sát vật ở P2 và P6.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="2" rowspan="1" colspan="1">
+            <widget class="QDoubleSpinBox" name="spinSlowSpeed">
+             <property name="decimals">
+              <number>0</number>
+             </property>
+             <property name="minimum">
+              <double>1.0</double>
+             </property>
+             <property name="maximum">
+              <double>50.0</double>
+             </property>
+             <property name="singleStep">
+              <double>1.0</double>
+             </property>
+             <property name="value">
+              <double>10.0</double>
+             </property>
+             <property name="suffix">
+              <string> mm/s</string>
+             </property>
+             <property name="toolTip">
+              <string>Chỉ dùng trong TỰ ĐỘNG, đoạn sát vật ở P2 và P6.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="0" rowspan="1" colspan="3">
+            <widget class="QLabel" name="lblSpeedNote">
+             <property name="text">
+              <string>Áp dụng từ lệnh chạy kế tiếp, robot đang chạy không đổi tốc độ ngay.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacerB">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>10</width>
+            <height>4</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="colC" stretch="0,1">
+        <item>
+         <widget class="QLabel" name="lblCurXYZ">
+          <property name="text">
+           <string>Hiện tại: ---</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTabWidget" name="tabs">
+          <property name="currentIndex">
+           <number>0</number>
+          </property>
+          <widget class="QWidget" name="tabAuto">
+           <attribute name="title">
+            <string>Tự động</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="autoLayout" stretch="0,0,0,0,0,1,0">
+            <item>
+             <widget class="QCheckBox" name="chkAuto">
+              <property name="text">
+               <string>BẬT TỰ ĐỘNG (có vật → gắp → đặt → HOME)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="liftLayout">
+              <item>
+               <widget class="QLabel" name="lblLift">
+                <property name="text">
+                 <string>Độ cao tiếp cận trên P2, P6:</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QDoubleSpinBox" name="spinLift">
+                <property name="decimals">
+                 <number>0</number>
+                </property>
+                <property name="minimum">
+                 <double>10.0</double>
+                </property>
+                <property name="maximum">
+                 <double>150.0</double>
+                </property>
+                <property name="singleStep">
+                 <double>5.0</double>
+                </property>
+                <property name="value">
+                 <double>50.0</double>
+                </property>
+                <property name="suffix">
+                 <string> mm</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="liftSpacer">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>10</width>
+                  <height>4</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="boxModeLayout" stretch="0,1,0">
+              <item>
+               <widget class="QLabel" name="lblBoxMode">
+                <property name="text">
+                 <string>Hộp trắng:</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QComboBox" name="cboBoxMode"/>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnSaveBox">
+                <property name="text">
+                 <string>Lưu vị trí hộp chuẩn</string>
+                </property>
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Đặt hộp đúng chỗ để P6 thả vào hộp, robot ở HOME, rồi bấm.</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>primary</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblBoxRef">
+              <property name="text">
+               <string>---</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblRouteTitle">
+              <property name="text">
+               <string>Lộ trình tính từ các điểm P đã lưu (↑ = điểm thêm phía trên):</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QListWidget" name="listRoute">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>200</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblRoute">
+              <property name="text">
+               <string>---</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabPath">
+           <attribute name="title">
+            <string>Điểm và quỹ đạo</string>
+           </attribute>
+           <layout class="QGridLayout" name="pathLayout" columnstretch="1,1,1,1">
+            <item row="0" column="0" rowspan="1" colspan="4">
+             <widget class="QListWidget" name="listPoints">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>200</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnSavePoint">
+              <property name="text">
+               <string>Lưu vị trí hiện tại</string>
+              </property>
+              <property name="kind" stdset="0">
+               <string>primary</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="2" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnAddPoint">
+              <property name="text">
+               <string>Thêm từ ô tọa độ</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnGotoPoint">
+              <property name="text">
+               <string>Đi tới điểm chọn</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="2" rowspan="1" colspan="1">
+             <widget class="QPushButton" name="btnUpPoint">
+              <property name="text">
+               <string>▲</string>
+              </property>
+              <property name="toolTip">
+               <string>Đưa điểm lên</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="3" rowspan="1" colspan="1">
+             <widget class="QPushButton" name="btnDownPoint">
+              <property name="text">
+               <string>▼</string>
+              </property>
+              <property name="toolTip">
+               <string>Đưa điểm xuống</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnDelPoint">
+              <property name="text">
+               <string>Xóa điểm chọn</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="2" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnClearPoints">
+              <property name="text">
+               <string>Xóa tất cả</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="0" rowspan="1" colspan="2">
+             <widget class="QLabel" name="lblPathStep">
+              <property name="text">
+               <string>Bước chia đường thẳng:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="2" rowspan="1" colspan="2">
+             <widget class="QDoubleSpinBox" name="spinPathStep">
+              <property name="decimals">
+               <number>1</number>
+              </property>
+              <property name="minimum">
+               <double>1.0</double>
+              </property>
+              <property name="maximum">
+               <double>50.0</double>
+              </property>
+              <property name="singleStep">
+               <double>1.0</double>
+              </property>
+              <property name="value">
+               <double>5.0</double>
+              </property>
+              <property name="suffix">
+               <string> mm</string>
+              </property>
+             </widget>
+            </item>
+            <item row="5" column="0" rowspan="1" colspan="4">
+             <widget class="QLabel" name="lblPathInfo">
+              <property name="text">
+               <string>---</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="0" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnPathCheck">
+              <property name="text">
+               <string>Kiểm tra quỹ đạo</string>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>40</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="2" rowspan="1" colspan="2">
+             <widget class="QPushButton" name="btnStart">
+              <property name="text">
+               <string>START (chạy quỹ đạo)</string>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="kind" stdset="0">
+               <string>go</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabManual">
+           <attribute name="title">
+            <string>Điều khiển tay</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="manualLayout">
+            <item>
+             <widget class="QGroupBox" name="grpJog">
+              <property name="title">
+               <string>Từng khớp</string>
+              </property>
+              <layout class="QGridLayout" name="jogLayout">
+               <item row="0" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJogStep">
+                 <property name="text">
+                  <string>Bước:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1" rowspan="1" colspan="3">
+                <widget class="QDoubleSpinBox" name="spinJogStep">
+                 <property name="decimals">
+                  <number>1</number>
+                 </property>
+                 <property name="minimum">
+                  <double>0.1</double>
+                 </property>
+                 <property name="maximum">
+                  <double>90.0</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>1.0</double>
+                 </property>
+                 <property name="value">
+                  <double>5.0</double>
+                 </property>
+                 <property name="suffix">
+                  <string> °</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ1Name">
+                 <property name="text">
+                  <string>Khớp 1</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ1">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="2" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ1Minus">
+                 <property name="text">
+                  <string>J1 −</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="3" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ1Plus">
+                 <property name="text">
+                  <string>J1 +</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ2Name">
+                 <property name="text">
+                  <string>Khớp 2</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ2">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="2" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ2Minus">
+                 <property name="text">
+                  <string>J2 −</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="3" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ2Plus">
+                 <property name="text">
+                  <string>J2 +</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ3Name">
+                 <property name="text">
+                  <string>Khớp 3</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="1" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ3">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="2" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ3Minus">
+                 <property name="text">
+                  <string>J3 −</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="3" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ3Plus">
+                 <property name="text">
+                  <string>J3 +</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ4Name">
+                 <property name="text">
+                  <string>Khớp 4</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="1" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ4">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="2" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ4Minus">
+                 <property name="text">
+                  <string>J4 −</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="3" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ4Plus">
+                 <property name="text">
+                  <string>J4 +</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="0" rowspan="1" colspan="1">
+                <widget class="QCheckBox" name="chkJ5">
+                 <property name="toolTip">
+                  <string>Tắt: không gửi lệnh nào cho servo khớp 5, vật được thả với góc do J1 quyết định. Đầu hút phải được khóa cứng.</string>
+                 </property>
+                 <property name="text">
+                  <string>Dùng khớp 5</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="1" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblJ5">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="2" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ5Minus">
+                 <property name="text">
+                  <string>J5 −</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="5" column="3" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnJ5Plus">
+                 <property name="text">
+                  <string>J5 +</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="grpXyzJog">
+              <property name="title">
+               <string>Từng trục XYZ (đầu hút đi thẳng, giữ nguyên BETA)</string>
+              </property>
+              <layout class="QVBoxLayout" name="xyzJogLayout">
+               <item>
+                <layout class="QHBoxLayout" name="xyzStepLayout">
+                 <item>
+                  <widget class="QLabel" name="lblXyzStep">
+                   <property name="text">
+                    <string>Bước mỗi lần bấm:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="spinXyzStep">
+                   <property name="decimals">
+                    <number>1</number>
+                   </property>
+                   <property name="minimum">
+                    <double>0.1</double>
+                   </property>
+                   <property name="maximum">
+                    <double>50.0</double>
+                   </property>
+                   <property name="singleStep">
+                    <double>1.0</double>
+                   </property>
+                   <property name="value">
+                    <double>1.0</double>
+                   </property>
+                   <property name="suffix">
+                    <string> mm</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="xyzStepSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>10</width>
+                     <height>4</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="xyzSpeedLayout">
+                 <item>
+                  <widget class="QLabel" name="lblXyzSpeed">
+                   <property name="text">
+                    <string>Tốc độ:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QSlider" name="sldXyzSpeed">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="minimum">
+                    <number>1</number>
+                   </property>
+                   <property name="maximum">
+                    <number>50</number>
+                   </property>
+                   <property name="value">
+                    <number>10</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="spinXyzSpeed">
+                   <property name="decimals">
+                    <number>0</number>
+                   </property>
+                   <property name="minimum">
+                    <double>1.0</double>
+                   </property>
+                   <property name="maximum">
+                    <double>50.0</double>
+                   </property>
+                   <property name="singleStep">
+                    <double>1.0</double>
+                   </property>
+                   <property name="value">
+                    <double>10.0</double>
+                   </property>
+                   <property name="suffix">
+                    <string> mm/s</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="xyzBtnLayout">
+                 <item>
+                  <widget class="QPushButton" name="btnXMinus">
+                   <property name="text">
+                    <string>X −</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnXPlus">
+                   <property name="text">
+                    <string>X +</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnYMinus">
+                   <property name="text">
+                    <string>Y −</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnYPlus">
+                   <property name="text">
+                    <string>Y +</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnZMinus">
+                   <property name="text">
+                    <string>Z −</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnZPlus">
+                   <property name="text">
+                    <string>Z +</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>34</height>
+                    </size>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="grpCoord">
+              <property name="title">
+               <string>Tọa độ (BETA: 0 = chĩa xuống, 90 = nằm ngang)</string>
+              </property>
+              <layout class="QGridLayout" name="coordLayout">
+               <item row="0" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblX">
+                 <property name="text">
+                  <string>X:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1" rowspan="1" colspan="1">
+                <widget class="QDoubleSpinBox" name="spinX">
+                 <property name="decimals">
+                  <number>2</number>
+                 </property>
+                 <property name="minimum">
+                  <double>-1000.0</double>
+                 </property>
+                 <property name="maximum">
+                  <double>1000.0</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>1.0</double>
+                 </property>
+                 <property name="value">
+                  <double>214.88</double>
+                 </property>
+                 <property name="suffix">
+                  <string> mm</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="2" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblY">
+                 <property name="text">
+                  <string>Y:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="3" rowspan="1" colspan="1">
+                <widget class="QDoubleSpinBox" name="spinY">
+                 <property name="decimals">
+                  <number>2</number>
+                 </property>
+                 <property name="minimum">
+                  <double>-1000.0</double>
+                 </property>
+                 <property name="maximum">
+                  <double>1000.0</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>1.0</double>
+                 </property>
+                 <property name="value">
+                  <double>-0.2</double>
+                 </property>
+                 <property name="suffix">
+                  <string> mm</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblZ">
+                 <property name="text">
+                  <string>Z:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1" rowspan="1" colspan="1">
+                <widget class="QDoubleSpinBox" name="spinZ">
+                 <property name="decimals">
+                  <number>2</number>
+                 </property>
+                 <property name="minimum">
+                  <double>-1000.0</double>
+                 </property>
+                 <property name="maximum">
+                  <double>1000.0</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>1.0</double>
+                 </property>
+                 <property name="value">
+                  <double>227.37</double>
+                 </property>
+                 <property name="suffix">
+                  <string> mm</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="2" rowspan="1" colspan="1">
+                <widget class="QLabel" name="lblBeta">
+                 <property name="text">
+                  <string>BETA:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="3" rowspan="1" colspan="1">
+                <widget class="QDoubleSpinBox" name="spinBeta">
+                 <property name="decimals">
+                  <number>2</number>
+                 </property>
+                 <property name="minimum">
+                  <double>-180.0</double>
+                 </property>
+                 <property name="maximum">
+                  <double>180.0</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>1.0</double>
+                 </property>
+                 <property name="value">
+                  <double>0.0</double>
+                 </property>
+                 <property name="suffix">
+                  <string> °</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0" rowspan="1" colspan="2">
+                <widget class="QPushButton" name="btnReadXYZ">
+                 <property name="text">
+                  <string>Đọc vị trí hiện tại</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="2" rowspan="1" colspan="2">
+                <widget class="QPushButton" name="btnIK">
+                 <property name="text">
+                  <string>Kiểm tra IK (không chạy)</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0" rowspan="1" colspan="4">
+                <widget class="QPushButton" name="btnSend">
+                 <property name="text">
+                  <string>Đi tới tọa độ</string>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>34</height>
+                  </size>
+                 </property>
+                 <property name="kind" stdset="0">
+                  <string>primary</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <spacer name="manualSpacer">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>10</width>
+                <height>4</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabVision">
+           <attribute name="title">
+            <string>Vật trên băng</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="visionLayout" stretch="1,0,0,0">
+            <item>
+             <widget class="QTableWidget" name="tblParts">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>90</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblBox">
+              <property name="text">
+               <string>Hộp trắng: ---</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnPartToSpins">
+              <property name="text">
+               <string>Đưa tọa độ robot của vật vào ô Điều khiển tay</string>
+              </property>
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="grpBeltMap">
+              <property name="title">
+               <string>Khớp tọa độ băng tải với robot</string>
+              </property>
+              <layout class="QGridLayout" name="beltMapLayout" columnstretch="1,1">
+               <item row="0" column="0" rowspan="1" colspan="2">
+                <widget class="QLabel" name="lblMapHelp">
+                 <property name="text">
+                  <string>Lặp lại với 4 vị trí: đặt 1 vật lên băng đứng yên, bấm nút 1. Giữ nguyên vật, đưa tâm đầu hút tới ngay trên chấm trắng của vật, bấm nút 2. Chọn vị trí robot với tới: cách nhau khoảng 100 mm dọc băng, và lệch trái / phải khoảng 20 mm.</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnMapCam">
+                 <property name="text">
+                  <string>1. Lấy vị trí vật</string>
+                 </property>
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>34</height>
+                  </size>
+                 </property>
+                 <property name="kind" stdset="0">
+                  <string>primary</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnMapRobot">
+                 <property name="text">
+                  <string>2. Lấy vị trí robot</string>
+                 </property>
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>34</height>
+                  </size>
+                 </property>
+                 <property name="kind" stdset="0">
+                  <string>primary</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0" rowspan="1" colspan="2">
+                <widget class="QListWidget" name="listMap">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>80</height>
+                  </size>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="0" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnMapDel">
+                 <property name="text">
+                  <string>Xóa điểm chọn</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="3" column="1" rowspan="1" colspan="1">
+                <widget class="QPushButton" name="btnMapClear">
+                 <property name="text">
+                  <string>Xóa tất cả</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="0" rowspan="1" colspan="2">
+                <widget class="QLabel" name="lblMap">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabBox">
+           <attribute name="title">
+            <string>Hộp</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="boxTabLayout" stretch="0,1,0">
+            <item>
+             <widget class="QGroupBox" name="grpBoxCentre">
+              <property name="title">
+               <string>Tâm hộp trắng</string>
+              </property>
+              <layout class="QVBoxLayout" name="boxCentreLayout">
+               <item>
+                <widget class="QLabel" name="lblBoxCentre">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblBoxCentreHelp">
+                 <property name="text">
+                  <string>Làm 1 lần: robot ở HOME để camera thấy rõ hộp, rồi đưa tâm đầu hút tới ngay trên tâm hộp (giao của 2 đường chéo) và bấm nút.</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnBoxCentre">
+                 <property name="text">
+                  <string>Lấy tâm hộp tại vị trí robot</string>
+                 </property>
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>34</height>
+                  </size>
+                 </property>
+                 <property name="kind" stdset="0">
+                  <string>primary</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="grpCells">
+              <property name="title">
+               <string>Chia ô: vật 60×40 mm, cạnh 60 dọc theo cạnh 160 của hộp</string>
+              </property>
+              <layout class="QVBoxLayout" name="cellsLayout">
+               <item>
+                <layout class="QHBoxLayout" name="partHeightLayout">
+                 <item>
+                  <widget class="QLabel" name="lblPartHeight">
+                   <property name="text">
+                    <string>Chiều cao vật:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="spinPartHeight">
+                   <property name="decimals">
+                    <number>1</number>
+                   </property>
+                   <property name="minimum">
+                    <double>0.0</double>
+                   </property>
+                   <property name="maximum">
+                    <double>140.0</double>
+                   </property>
+                   <property name="singleStep">
+                    <double>1.0</double>
+                   </property>
+                   <property name="value">
+                    <double>0.0</double>
+                   </property>
+                   <property name="suffix">
+                    <string> mm</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="lblBoxHeight">
+                   <property name="text">
+                    <string>  Chiều cao hộp:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="spinBoxHeight">
+                   <property name="decimals">
+                    <number>1</number>
+                   </property>
+                   <property name="minimum">
+                    <double>0.0</double>
+                   </property>
+                   <property name="maximum">
+                    <double>140.0</double>
+                   </property>
+                   <property name="singleStep">
+                    <double>1.0</double>
+                   </property>
+                   <property name="value">
+                    <double>0.0</double>
+                   </property>
+                   <property name="suffix">
+                    <string> mm</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="partHeightSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>10</width>
+                     <height>4</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblCells">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="cellBtnLayout">
+                 <item>
+                  <widget class="QPushButton" name="btnBoxNew">
+                   <property name="text">
+                    <string>Hộp mới (ô 1)</string>
+                   </property>
+                   <property name="kind" stdset="0">
+                    <string>primary</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnCellBack">
+                   <property name="text">
+                    <string>Lùi 1 ô</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnCellSkip">
+                   <property name="text">
+                    <string>Bỏ qua 1 ô</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblCellsHelp">
+                 <property name="text">
+                  <string>Để robot xếp: tab Tự động, chọn 'Xếp lần lượt vào 4 ô'. Độ cao thả (Z) lấy từ P6, độ cao đi qua hộp tự tính theo vật và hộp.</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnDryRun">
+                 <property name="text">
+                  <string>Chạy thử vào ô tiếp theo (không hút)</string>
+                 </property>
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblPlan">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Ignored" vsizetype="Ignored">
+                   <horstretch>0</horstretch>
+                   <verstretch>1</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>130</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <spacer name="boxTabSpacer">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>10</width>
+                <height>4</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabHealth">
+           <attribute name="title">
+            <string>Giám sát</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="healthTabLayout" stretch="1,0">
+            <item>
+             <widget class="QGroupBox" name="grpHealth">
+              <property name="title">
+               <string>Các luồng đang chạy</string>
+              </property>
+              <layout class="QVBoxLayout" name="healthLayout">
+               <item>
+                <widget class="QTableWidget" name="tblHealth"/>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblHealthHelp">
+                 <property name="text">
+                  <string>KẸT: luồng đang bật nhưng không chạy. Camera chậm: thường do thiếu sáng. Giao diện bị khựng: nút bấm phản hồi trễ, gồm cả STOP.</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="grpCycles">
+              <property name="title">
+               <string>Chu trình tự động</string>
+              </property>
+              <layout class="QVBoxLayout" name="cyclesLayout">
+               <item>
+                <widget class="QLabel" name="lblCycles">
+                 <property name="text">
+                  <string>---</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnOpenLogs">
+                 <property name="text">
+                  <string>Mở thư mục nhật ký</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

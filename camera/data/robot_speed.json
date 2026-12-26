@@ -1,0 +1,10 @@
+{
+ "HomeSpeed": 120.0,
+ "JointSpeed": 15.0,
+ "PathSpeed": 41.0,
+ "SlowSpeed": 20.0,
+ "XyzSpeed": 20.0,
+ "PathStep": 5.0,
+ "Lift": 35.0,
+ "XyzStep": 3.0
+}
